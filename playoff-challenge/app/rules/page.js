@@ -15,7 +15,7 @@ export default function Rules() {
       <section className="panel"><h2>Passing</h2>
         <Row k="Passing yard" v="0.04" /><Row k="Passing touchdown" v="4" /><Row k="Interception" v="−2" /></section>
       <section className="panel"><h2>Rushing and receiving</h2>
-        <Row k="Rushing or receiving yard" v="0.1" /><Row k="Rushing or receiving touchdown" v="6" /><Row k="Reception" v="1" /><Row k="Tight end reception" v="1.75" /><Row k="Tight end receiving yard" v="0.15" /><Row k="Fumble lost" v="−1" /></section>
+        <Row k="Rushing or receiving yard" v="0.1" /><Row k="Rushing or receiving touchdown" v="6" /><Row k="Reception" v="1" /><Row k="Tight end reception" v="1.75" /><Row k="Tight end receiving yard" v="0.15" /><Row k="Fumble lost" v="−1" /><Row k="Two-point conversion, to the scorer" v="2" /></section>
       <section className="panel"><h2>Kickers</h2>
         <Row k="Extra point" v="1" /><Row k="Field goal" v="3" /><Row k="Missed field goal" v="−2" /><Row k="Field goal of 50+ yards, bonus" v="2" /></section>
       <section className="panel"><h2>Coaches</h2>

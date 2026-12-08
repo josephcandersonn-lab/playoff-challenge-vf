@@ -28,7 +28,7 @@ export function scoreGame(summary, players) {
         const p = IDX[norm(a.athlete?.displayName ?? "") + team];
         if (!p) continue;
         const row = Object.fromEntries((cat.labels ?? []).map((l, i) => [l, a.stats?.[i]]));
-        const s = (acc[p.tag] ??= { p, passYds: 0, passTD: 0, int: 0, rushYds: 0, rushTD: 0, rec: 0, recYds: 0, recTD: 0, fum: 0, fg: 0, fgAtt: 0, xp: 0, bonus: 0 });
+        const s = (acc[p.tag] ??= { p, passYds: 0, passTD: 0, int: 0, rushYds: 0, rushTD: 0, rec: 0, recYds: 0, recTD: 0, fum: 0, two: 0, fg: 0, fgAtt: 0, xp: 0, bonus: 0 });
         if (cat.name === "passing") { s.passYds += num(row.YDS); s.passTD += num(row.TD); s.int += num(row.INT); }
         if (cat.name === "rushing") { s.rushYds += num(row.YDS); s.rushTD += num(row.TD); }
         if (cat.name === "receiving") { s.rec += num(row.REC); s.recYds += num(row.YDS); s.recTD += num(row.TD); }
@@ -45,11 +45,21 @@ export function scoreGame(summary, players) {
     const k = kickers[play.team?.abbreviation];
     if (m && +m[1] >= 50 && k) acc[k].bonus += 2;
   }
+  for (const play of summary?.scoringPlays ?? []) { // +2 to the player who scores a 2-point conversion
+    const m = /\(([^()]*?)\s+for\s+Two-Point Conversion[^()]*\)/i.exec(play.text ?? "");
+    if (!m) continue;
+    const pass = /\bPass to\s+(.+)$/i.exec(m[1]), run = /^(.+?)\s+(?:Rush|Run)$/i.exec(m[1]);
+    const name = (pass?.[1] ?? run?.[1] ?? "").trim(), team = play.team?.abbreviation;
+    const p = IDX[norm(name) + team];
+    if (!p) continue;
+    const s = (acc[p.tag] ??= { p, passYds: 0, passTD: 0, int: 0, rushYds: 0, rushTD: 0, rec: 0, recYds: 0, recTD: 0, fum: 0, two: 0, fg: 0, fgAtt: 0, xp: 0, bonus: 0 });
+    s.two += 1;
+  }
   const out = {};
   for (const [tag, s] of Object.entries(acc)) {
     const pts = s.p.pos === "K" ? s.xp + 3 * s.fg - 2 * (s.fgAtt - s.fg) + s.bonus
       : (s.p.pos === "TE" ? 1.75 * s.rec + 0.15 * s.recYds : s.rec + 0.1 * s.recYds) + 6 * s.recTD
-        + 0.04 * s.passYds + 4 * s.passTD - 2 * s.int + 0.1 * s.rushYds + 6 * s.rushTD - s.fum;
+        + 0.04 * s.passYds + 4 * s.passTD - 2 * s.int + 0.1 * s.rushYds + 6 * s.rushTD - s.fum + 2 * s.two;
     const { p, ...stats } = s;
     out[tag] = { pts: r2(pts), stats };
   }

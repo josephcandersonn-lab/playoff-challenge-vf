@@ -14,5 +14,6 @@ export function statLine(pos, s) {
   if (s.rushYds || s.rushTD) out.push(`${s.rushYds} rushing yards${s.rushTD ? `, ${s.rushTD} TD` : ""}`);
   if (s.rec || s.recYds || s.recTD) out.push(`${s.rec} catches for ${s.recYds} yards${s.recTD ? `, ${s.recTD} TD` : ""}`);
   if (s.fum) out.push(`${s.fum} fumble${s.fum > 1 ? "s" : ""} lost`);
+  if (s.two) out.push(`${s.two} two-point conversion${s.two > 1 ? "s" : ""}`);
   return out.join("; ");
 }

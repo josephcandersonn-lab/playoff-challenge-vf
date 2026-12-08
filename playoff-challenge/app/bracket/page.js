@@ -15,7 +15,7 @@ export default async function BracketPage() {
       {p.teams.length ? <>
         <Bracket conf="AFC" teams={p.teams.filter(t => t.conf === "AFC")} />
         <Bracket conf="NFC" teams={p.teams.filter(t => t.conf === "NFC")} />
-        <section className="panel sb"><h2>Super Bowl</h2><p>The AFC and NFC champions meet. Coaches score 10 points for a Super Bowl win in the pool.</p></section>
+        <section className="panel sb"><h2>Super Bowl</h2><div className="sbgame"><div className="bgame"><div className="slot-t tbd"><span className="bseed" /><span className="bname"><small>AFC champion</small></span></div><div className="slot-t tbd"><span className="bseed" /><span className="bname"><small>NFC champion</small></span></div></div><p>The conference champions meet. The NFL re-seeds after the Wild Card round, so the No. 1 seed always plays the lowest seed still alive.</p></div></section>
       </> : <p className="empty">The playoff picture isn&apos;t available yet. Check back in a few minutes.</p>}
       <p className="back"><Link href="/contenders" prefetch={false}>See every playoff-picture player and his season points</Link></p>
     </div>

@@ -6,7 +6,7 @@ import { makeTag } from "./rules";
 const API = "https://site.api.espn.com/apis/v2/sports/football/nfl";
 const SITE = "https://site.api.espn.com/apis/site/v2/sports/football/nfl";
 const KEEP = new Set(["QB", "RB", "WR", "TE", "K"]);
-const BATCH = 40; // box scores fetched per refresh
+const CHUNK = 30, BUDGET_MS = 40000; // box scores fetched in parallel chunks, up to this much time per refresh
 const setMeta = (k, v) => sql`insert into meta(k, v) values(${k}, ${String(v)}) on conflict (k) do update set v = excluded.v`;
 const getMeta = async k => (await sql`select v from meta where k = ${k}`)[0]?.v;
 const fresh = async (k, ms) => { const v = await getMeta(k); return v && Date.now() - Number(v) < ms; };
@@ -58,12 +58,14 @@ async function syncGames(year, teams) {
   const todo = boards.flatMap(b => b.events.filter(ev => ev.status?.type?.state === "post" && !done.has(String(ev.id))
     && (ev.competitions?.[0]?.competitors ?? []).some(c => set.has(c.team?.abbreviation))).map(ev => ({ w: b.w, ev })));
   const players = await sql`select tag, name, pos, team from picture_players`;
-  const batch = todo.slice(0, BATCH);
-  const results = await Promise.all(batch.map(async ({ w, ev }) => {
-    const sum = await getJson(`${SITE}/summary?event=${ev.id}`);
-    const abbrs = (ev.competitions?.[0]?.competitors ?? []).map(c => c.team?.abbreviation);
-    return { w, id: String(ev.id), abbrs, scored: scoreGame(sum, players) };
-  }));
+  const t0 = Date.now(), results = [];
+  for (let i = 0; i < todo.length && Date.now() - t0 < BUDGET_MS; i += CHUNK) {
+    results.push(...await Promise.all(todo.slice(i, i + CHUNK).map(async ({ w, ev }) => {
+      const sum = await getJson(`${SITE}/summary?event=${ev.id}`);
+      const abbrs = (ev.competitions?.[0]?.competitors ?? []).map(c => c.team?.abbreviation);
+      return { w, id: String(ev.id), abbrs, scored: scoreGame(sum, players) };
+    })));
+  }
   const byTag = Object.fromEntries(players.map(p => [p.tag, p]));
   const tags = [], evs = [], wks = [], pts = [], stats = [];
   for (const g of results) for (const [tag, v] of Object.entries(g.scored)) {
@@ -74,7 +76,7 @@ async function syncGames(year, teams) {
     select u.tag, u.event, u.week, u.pts, u.stat::jsonb from unnest(${tags}::text[], ${evs}::text[], ${wks}::int[], ${pts}::numeric[], ${stats}::text[]) as u(tag, event, week, pts, stat)
     on conflict (tag, event) do update set pts = excluded.pts, stats = excluded.stats`;
   if (results.length) await sql`insert into season_events(event, week) select * from unnest(${results.map(r => r.id)}::text[], ${results.map(r => r.w)}::int[]) on conflict do nothing`;
-  return { total: todo.length + done.size, remaining: Math.max(0, todo.length - batch.length) };
+  return { total: todo.length + done.size, remaining: Math.max(0, todo.length - results.length) };
 }
 
 // Refreshes standings (every 30 min), rosters (daily) and a batch of box scores (every 2 min), then returns everything the pages need.
@@ -86,7 +88,8 @@ export async function loadPicture() {
     if (!(await fresh("picture_standings", 30 * 60000))) { await refreshStandings(year); await setMeta("picture_standings", Date.now()); }
     const teams = await sql`select team, tid, name, conf, seed, w, l, t from picture order by conf, seed`;
     if (!(await fresh("picture_rosters", 24 * 3600000)) || !(await sql`select 1 from picture_players limit 1`).length) { await refreshRosters(teams); await setMeta("picture_rosters", Date.now()); }
-    if (!(await fresh("picture_games", 120000))) { await setMeta("picture_games", Date.now()); progress = await syncGames(year, teams); }
+    const left = Number(await getMeta("picture_left") ?? 0);
+    if (!(await fresh("picture_games", left > 0 ? 20000 : 120000))) { await setMeta("picture_games", Date.now()); progress = await syncGames(year, teams); await setMeta("picture_left", progress.remaining); }
   } catch (e) { console.error("picture sync failed", e); error = String(e?.message ?? e).slice(0, 300); }
   const teams = await sql`select team, name, conf, seed, w, l, t from picture order by conf, seed`;
   const set = new Set(teams.map(t => t.team));

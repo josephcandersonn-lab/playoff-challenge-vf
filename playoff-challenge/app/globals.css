@@ -177,18 +177,27 @@ button.ghost:hover:not(:disabled){background:var(--chalk)}
 button.danger{background:var(--bad);padding:6px 12px;font-size:14px}.confirm{font-size:14px}
 
 /* playoff picture */
-.conf{margin-bottom:28px}.conf>h2{font:800 36px/1 var(--display);margin:0 0 12px}
-.cols{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;align-items:start}
-.col h3{font:700 18px/1.1 var(--display);letter-spacing:.03em;margin:0 0 10px;color:var(--gray)}
-.game{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
-.bt{display:flex;align-items:center;gap:10px;padding:9px 12px;text-decoration:none;min-height:56px}
-.bt+.bt{border-top:1px solid var(--line)}a.bt:hover{background:#f3f7f1}
-.bseed{font:800 20px/1 var(--display);color:var(--gray);width:18px;text-align:center}
-.bname{display:flex;flex-direction:column;min-width:0}.bname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bname small{color:var(--gray);font-size:13px}
+.conf{margin-bottom:34px}
+.conf-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.conf-head h2{font:800 40px/1 var(--display);margin:0}
+.oneseed{margin:0;font-size:16px}.flag{background:var(--flag);padding:2px 10px;border-radius:4px;font-weight:700;font-size:14px;margin-right:4px}
+.bscroll{overflow-x:auto;padding-bottom:6px}
+.bgrid{display:grid;grid-template-columns:minmax(230px,1fr) 30px minmax(230px,1fr) 30px minmax(230px,1fr);grid-template-rows:auto repeat(8,56px);min-width:800px}
+.bgrid h3{font:700 18px/1.1 var(--display);letter-spacing:.03em;margin:0 0 10px;color:var(--gray)}
+.bgame{background:var(--paper);border:1px solid #c9d2c8;border-radius:10px;overflow:hidden;height:104px;align-self:center;display:flex;flex-direction:column}
+.slot-t{display:flex;align-items:center;gap:10px;padding:0 12px;flex:1;text-decoration:none;min-height:0}
+.slot-t+.slot-t{border-top:1px solid var(--line)}a.slot-t:hover{background:#f3f7f1}
+.bseed{font:800 20px/1 var(--display);color:var(--gray);width:18px;text-align:center;flex:none}
+.bname{display:flex;flex-direction:column;min-width:0}.bname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.bname small{color:var(--gray);font-size:13px}
 .tbd .bname small{font-style:italic}
-.note{padding:16px;color:var(--gray);font-size:15px;border-style:dashed}
-.bye{color:var(--gray);font-size:14px;margin:4px 2px 0}
-.sb{margin-top:8px}
+.bye{align-self:center;border:2px dashed #c9d2c8;border-radius:10px;padding:0 14px;height:56px;display:flex;align-items:center;color:var(--gray);font-size:14px;margin:0}
+.w1{grid-column:1;grid-row:4/6}.w2{grid-column:1;grid-row:6/8}.w3{grid-column:1;grid-row:8/10}
+.dA{grid-column:3;grid-row:2/6}.dB{grid-column:3;grid-row:6/10}.cc{grid-column:5;grid-row:2/10}
+.link{position:relative}
+.link::before{content:"";position:absolute;left:0;right:50%;top:25%;bottom:25%;border:2px solid #9aa89f;border-left:0}
+.link::after{content:"";position:absolute;left:50%;right:0;top:50%;border-top:2px solid #9aa89f}
+.l1{grid-column:2;grid-row:2/6}.l2{grid-column:2;grid-row:6/10}.l3{grid-column:4;grid-row:2/10}
+.sb{margin-top:8px}.sbgame{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.sbgame .bgame{width:260px;flex:none}.sbgame p{flex:1;min-width:220px;margin:0}
 .teamsel{width:auto;max-width:100%;padding:9px 10px}
 .crow{display:grid;grid-template-columns:40px minmax(0,1fr) 54px 70px 80px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);list-style:none;cursor:pointer}
 .crow.head{cursor:default}
@@ -199,7 +208,9 @@ button.danger{background:var(--bad);padding:6px 12px;font-size:14px}.confirm{fon
 .glog li{display:grid;grid-template-columns:130px minmax(0,1fr) 60px;gap:12px;padding:6px 0;border-bottom:1px dotted var(--line);font-size:14px}
 .glog li:last-child{border-bottom:0}.glog b{text-align:right;font-variant-numeric:tabular-nums}.gl-text{color:var(--gray)}
 @media(max-width:720px){
- .cols{grid-template-columns:1fr}
  .crow{grid-template-columns:40px minmax(0,1fr) 70px}.crow .cell{display:none}
  .glog{padding-left:16px}.glog li{grid-template-columns:1fr 54px}.gl-text{grid-column:1/-1;order:3}
 }
+
+.season{margin-top:40px}.season h2{font:800 34px/1.1 var(--display);margin:0 0 6px}
+.lede-dark{color:var(--gray);max-width:70ch;margin:0 0 16px}

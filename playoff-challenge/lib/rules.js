@@ -33,3 +33,20 @@ export function rosterRounds(tags, points, games, seeds, players) {
     return a + (p.pos === "C" ? coachPts(p.team, r, games, seeds) : Number(points[`${t}:${r}`] || 0));
   }, 0) * 100) / 100);
 }
+
+// Same scoring as coachPts, plus a plain-English description of what happened.
+export function coachResult(team, round, games, seeds) {
+  for (const [w, l] of games[round] || []) {
+    if (team === w) {
+      if (round === 3) return { pts: 10, label: `Won the Super Bowl over ${l}` };
+      const fav = seeds[w] < seeds[l];
+      return { pts: fav ? 3 : 5, label: fav ? `Won as the higher seed, beating ${l}` : `Won as the lower seed, upsetting ${l}` };
+    }
+    if (team === l) {
+      if (round === 3) return { pts: 0, label: `Lost the Super Bowl to ${w}` };
+      const fav = seeds[l] < seeds[w];
+      return { pts: fav ? -2 : 0, label: fav ? `Lost as the higher seed to ${w}` : `Lost to ${w}` };
+    }
+  }
+  return null;
+}

@@ -47,9 +47,11 @@ export function scoreGame(summary, players) {
   }
   const out = {};
   for (const [tag, s] of Object.entries(acc)) {
-    out[tag] = r2(s.p.pos === "K" ? s.xp + 3 * s.fg - 2 * (s.fgAtt - s.fg) + s.bonus
+    const pts = s.p.pos === "K" ? s.xp + 3 * s.fg - 2 * (s.fgAtt - s.fg) + s.bonus
       : (s.p.pos === "TE" ? 1.75 * s.rec + 0.15 * s.recYds : s.rec + 0.1 * s.recYds) + 6 * s.recTD
-        + 0.04 * s.passYds + 4 * s.passTD - 2 * s.int + 0.1 * s.rushYds + 6 * s.rushTD - s.fum);
+        + 0.04 * s.passYds + 4 * s.passTD - 2 * s.int + 0.1 * s.rushYds + 6 * s.rushTD - s.fum;
+    const { p, ...stats } = s;
+    out[tag] = { pts: r2(pts), stats };
   }
   return out;
 }
@@ -65,16 +67,17 @@ export async function syncSeason(year) {
   const started = boards.flatMap(b => b.events.filter(ev => ev.status?.type?.state !== "pre").map(ev => ({ round: b.round, ev })));
   const scored = await Promise.all(started.map(async g => ({ ...g, pts: scoreGame(await getJson(`${SITE}/summary?event=${g.ev.id}`), players) })));
 
-  const tags = [], rounds = [], pts = [], gw = [], gl = [], gr = [];
+  const tags = [], rounds = [], pts = [], stats = [], gw = [], gl = [], gr = [];
   for (const { round, ev, pts: p } of scored) {
-    for (const [tag, v] of Object.entries(p)) { tags.push(tag); rounds.push(round); pts.push(v); }
+    for (const [tag, v] of Object.entries(p)) { tags.push(tag); rounds.push(round); pts.push(v.pts); stats.push(JSON.stringify(v.stats)); }
     if (ev.status?.type?.state === "post") {
       const teams = ev.competitions?.[0]?.competitors ?? [], w = teams.find(t => t.winner), l = teams.find(t => !t.winner);
       if (w && l) { gr.push(round); gw.push(w.team.abbreviation); gl.push(l.team.abbreviation); }
     }
   }
-  if (tags.length) await sql`insert into player_points(tag, round, pts) select * from unnest(${tags}::text[], ${rounds}::int[], ${pts}::numeric[])
-    on conflict (tag, round) do update set pts = excluded.pts`;
+  if (tags.length) await sql`insert into player_points(tag, round, pts, stats)
+    select u.tag, u.round, u.pts, u.stat::jsonb from unnest(${tags}::text[], ${rounds}::int[], ${pts}::numeric[], ${stats}::text[]) as u(tag, round, pts, stat)
+    on conflict (tag, round) do update set pts = excluded.pts, stats = excluded.stats`;
   if (gw.length) await sql`insert into games(round, winner, loser) select * from unnest(${gr}::int[], ${gw}::text[], ${gl}::text[])
     on conflict (round, winner) do nothing`;
   const report = { games: started.length, final: gw.length, players: tags.length };

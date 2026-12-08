@@ -4,6 +4,7 @@ export async function init() {
   await sql`create table if not exists entries(id serial primary key, owner text not null, owner_key text unique not null,
     team text not null, tags text[] not null, paid boolean default false, created timestamptz default now())`;
   await sql`create table if not exists player_points(tag text, round int, pts numeric, primary key(tag, round))`;
+  await sql`alter table player_points add column if not exists stats jsonb`;
 }
 export async function init2() {
   await init();

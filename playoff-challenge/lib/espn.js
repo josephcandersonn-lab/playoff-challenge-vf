@@ -11,7 +11,7 @@ const FUMBLE_COL = process.env.FUMBLES === "total" ? "FUM" : "LOST";
 const ROUND_WEEKS = [[0, 1], [1, 2], [2, 3], [3, 5]];
 
 export async function getJson(url) {
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(15000) });
   if (!res.ok) throw new Error(`ESPN ${res.status} for ${url}`);
   return res.json();
 }
@@ -54,39 +54,48 @@ export function scoreGame(summary, players) {
   return out;
 }
 
+const setMeta = (k, v) => sql`insert into meta(k, v) values(${k}, ${String(v)}) on conflict (k) do update set v = excluded.v`;
+
+// Pulls every playoff game ESPN has started, scores it, and saves the results. Fetches run in parallel and DB writes are batched.
 export async function syncSeason(year) {
   await init2();
   const { players } = await loadPool();
-  const report = { games: 0, final: 0, players: 0 };
-  for (const [round, week] of ROUND_WEEKS) {
-    const sb = await getJson(`${SITE}/scoreboard?seasontype=3&week=${week}&dates=${year}`);
-    for (const ev of sb.events ?? []) {
-      if (ev.status?.type?.state === "pre") continue;
-      report.games++;
-      const pts = scoreGame(await getJson(`${SITE}/summary?event=${ev.id}`), players);
-      await Promise.all(Object.entries(pts).map(([tag, v]) =>
-        sql`insert into player_points(tag, round, pts) values(${tag}, ${round}, ${v}) on conflict (tag, round) do update set pts = excluded.pts`));
-      report.players += Object.keys(pts).length;
-      if (ev.status?.type?.state === "post") {
-        const teams = ev.competitions?.[0]?.competitors ?? [], w = teams.find(t => t.winner), l = teams.find(t => !t.winner);
-        if (w && l) { report.final++;
-          await sql`insert into games(round, winner, loser) values(${round}, ${w.team.abbreviation}, ${l.team.abbreviation}) on conflict (round, winner) do nothing`; }
-      }
+  const boards = await Promise.all(ROUND_WEEKS.map(async ([round, week]) =>
+    ({ round, events: (await getJson(`${SITE}/scoreboard?seasontype=3&week=${week}&dates=${year}`)).events ?? [] })));
+  const started = boards.flatMap(b => b.events.filter(ev => ev.status?.type?.state !== "pre").map(ev => ({ round: b.round, ev })));
+  const scored = await Promise.all(started.map(async g => ({ ...g, pts: scoreGame(await getJson(`${SITE}/summary?event=${g.ev.id}`), players) })));
+
+  const tags = [], rounds = [], pts = [], gw = [], gl = [], gr = [];
+  for (const { round, ev, pts: p } of scored) {
+    for (const [tag, v] of Object.entries(p)) { tags.push(tag); rounds.push(round); pts.push(v); }
+    if (ev.status?.type?.state === "post") {
+      const teams = ev.competitions?.[0]?.competitors ?? [], w = teams.find(t => t.winner), l = teams.find(t => !t.winner);
+      if (w && l) { gr.push(round); gw.push(w.team.abbreviation); gl.push(l.team.abbreviation); }
     }
   }
-  await sql`insert into meta(k, v) values('last_sync', ${String(Date.now())}) on conflict (k) do update set v = excluded.v`;
+  if (tags.length) await sql`insert into player_points(tag, round, pts) select * from unnest(${tags}::text[], ${rounds}::int[], ${pts}::numeric[])
+    on conflict (tag, round) do update set pts = excluded.pts`;
+  if (gw.length) await sql`insert into games(round, winner, loser) select * from unnest(${gr}::int[], ${gw}::text[], ${gl}::text[])
+    on conflict (round, winner) do nothing`;
+  const report = { games: started.length, final: gw.length, players: tags.length };
+  await setMeta("last_sync", Date.now());
+  await setMeta("last_report", JSON.stringify(report));
+  await setMeta("last_error", "");
   return report;
 }
 
-// Called by the leaderboard: refreshes at most every 2 minutes, never throws.
+// Called by the leaderboard: refreshes at most every 2 minutes. Records any failure so the page can show it.
 export async function maybeSync() {
   const year = process.env.SEASON_YEAR;
-  if (!year) return;
+  if (!year) { try { await init2(); await setMeta("last_error", "SEASON_YEAR is not set in Vercel, so no stats are being pulled."); } catch (e) {} return; }
   try {
     await init2();
-    const [m] = await sql`select v from meta where k = 'last_sync'`;
+    const [m] = await sql`select v from meta where k = 'last_attempt'`;
     if (m && Date.now() - Number(m.v) < 120000) return;
-    await sql`insert into meta(k, v) values('last_sync', ${String(Date.now())}) on conflict (k) do update set v = excluded.v`;
+    await setMeta("last_attempt", Date.now());
     await syncSeason(year);
-  } catch (e) { console.error("sync failed", e); }
+  } catch (e) {
+    console.error("sync failed", e);
+    try { await setMeta("last_error", String(e?.message ?? e).slice(0, 300)); } catch (e2) {}
+  }
 }

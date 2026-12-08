@@ -10,8 +10,8 @@ export default async function Admin({ searchParams }) {
   if (!process.env.ADMIN_KEY || key !== process.env.ADMIN_KEY) return <div className="wrap board-wrap"><div className="card">Not allowed.</div></div>;
   await init3();
   const { players, seeds, custom } = await loadPool();
-  const rows = (await sql`select id, owner, team, paid, created from entries order by created desc`).map(r => ({
-    id: r.id, owner: r.owner, team: r.team, paid: !!r.paid,
+  const rows = (await sql`select id, owner, team, paid, created, phone, venmo from entries order by created desc`).map(r => ({
+    id: r.id, owner: r.owner, team: r.team, paid: !!r.paid, phone: r.phone || "", venmo: r.venmo || "",
     created: new Date(r.created).toLocaleString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }));
   return (<>
     <section className="pagehead"><div className="wrap"><h1>Admin</h1>

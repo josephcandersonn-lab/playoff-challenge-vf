@@ -5,6 +5,8 @@ export async function init() {
     team text not null, tags text[] not null, paid boolean default false, created timestamptz default now())`;
   await sql`create table if not exists player_points(tag text, round int, pts numeric, primary key(tag, round))`;
   await sql`alter table player_points add column if not exists stats jsonb`;
+  await sql`alter table entries add column if not exists phone text`;
+  await sql`alter table entries add column if not exists venmo text`;
 }
 export async function init2() {
   await init();

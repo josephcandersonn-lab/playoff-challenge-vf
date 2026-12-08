@@ -214,3 +214,20 @@ button.danger{background:var(--bad);padding:6px 12px;font-size:14px}.confirm{fon
 
 .season{margin-top:40px}.season h2{font:800 34px/1.1 var(--display);margin:0 0 6px}
 .lede-dark{color:var(--gray);max-width:70ch;margin:0 0 16px}
+
+/* countdown and pool stats */
+.cd-label{margin:0 0 8px;font-weight:600;color:#d5e0d9}
+.countdown{display:flex;gap:8px;margin:0 0 22px;flex-wrap:wrap}
+.cd-unit{background:var(--chalk);color:var(--ink);border-radius:8px;padding:10px 14px 8px;min-width:92px;text-align:center;border-bottom:4px solid var(--flag)}
+.cd-unit span{display:block;font:900 clamp(40px,8vw,64px)/1 var(--display);font-variant-numeric:tabular-nums}
+.cd-unit small{color:var(--gray);font-size:13px;font-weight:600}
+.count-over{background:var(--flag);color:var(--ink);display:inline-block;padding:10px 16px;border-radius:8px;font-weight:700;margin:0 0 22px}
+.pool-stats{display:flex;gap:10px;flex-wrap:wrap;margin:0}
+.pool-stats div{display:flex;flex-direction:column;background:rgba(0,0,0,.28);border-left:4px solid var(--flag);padding:10px 18px;border-radius:0 8px 8px 0;min-width:170px}
+.pool-stats dt{font-size:14px;color:#d5e0d9;order:2}.pool-stats dd{margin:0;font:800 40px/1.05 var(--display);font-variant-numeric:tabular-nums}
+.bug{margin-top:18px}
+.paynote{background:#fff8dc;border:1px solid #ecd774;border-radius:10px;padding:14px 18px;margin:16px 0}
+.paynote p{margin:0 0 10px;max-width:70ch}
+.agree{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:600;font-size:15px;margin:0}
+.agree input{width:auto;margin-top:4px}
+@media(max-width:720px){.cd-unit{min-width:0;flex:1;padding:8px 6px 6px}.pool-stats div{flex:1;min-width:140px}}

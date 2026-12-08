@@ -4,7 +4,7 @@ import { useState } from "react";
 export default function AdminEntries({ adminKey, initial }) {
   const [rows, setRows] = useState(initial), [q, setQ] = useState(""), [ask, setAsk] = useState(null), [msg, setMsg] = useState("");
   const term = q.trim().toLowerCase();
-  const shown = term ? rows.filter(r => `${r.owner} ${r.team}`.toLowerCase().includes(term)) : rows;
+  const shown = term ? rows.filter(r => `${r.owner} ${r.team} ${r.phone} ${r.venmo}`.toLowerCase().includes(term)) : rows;
   const paid = rows.filter(r => r.paid).length;
 
   async function call(body) {
@@ -28,10 +28,10 @@ export default function AdminEntries({ adminKey, initial }) {
     <input type="search" className="find" placeholder="Find a name or team" aria-label="Find a name or team" value={q} onChange={e => setQ(e.target.value)} />
     {msg && <p className="err" role="alert">{msg}</p>}
     <table className="adm-table">
-      <thead><tr><th>Name</th><th>Team</th><th>Entered</th><th>Paid</th><th /></tr></thead>
+      <thead><tr><th>Name</th><th>Team</th><th>Phone</th><th>Venmo</th><th>Entered</th><th>Paid</th><th /></tr></thead>
       <tbody>
         {shown.map(r => (<tr key={r.id}>
-          <td>{r.owner}</td><td>{r.team}</td><td>{r.created}</td>
+          <td>{r.owner}</td><td>{r.team}</td><td>{r.phone}</td><td>{r.venmo ? `@${r.venmo}` : ""}</td><td>{r.created}</td>
           <td><label className="paid"><input type="checkbox" checked={r.paid} onChange={() => togglePaid(r)} /> {r.paid ? "Paid" : "Unpaid"}</label></td>
           <td>{ask === r.id
             ? <span className="confirm">Delete {r.owner}? <button type="button" className="danger" onClick={() => remove(r)}>Yes, delete</button> <button type="button" className="ghost" onClick={() => setAsk(null)}>Cancel</button></span>

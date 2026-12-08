@@ -13,7 +13,7 @@ export default async function Enter() {
   return (<>
     <section className="pagehead"><div className="wrap"><h1>Submit your entry</h1>
       <p className="lede">Choose two quarterbacks, two running backs, two receivers, two flex players, a kicker and a coach. {lock ? (closed ? "Entries are closed." : `Entries close ${lock.when}.`) : ""} Entries are final once submitted.</p></div></section>
-    <div className="wrap board-wrap">{closed ? <p className="empty">Entries closed on {lock.when}. You can still follow the pool on the leaderboard.</p> : <Form players={players} />}
+    <div className="wrap board-wrap">{closed ? <p className="empty">Entries closed on {lock.when}. You can still follow the pool on the leaderboard.</p> : <Form players={players} lockWhen={lock?.when} />}
       <SeasonPlayers picture={pic} title="Scout players" /></div>
   </>);
 }

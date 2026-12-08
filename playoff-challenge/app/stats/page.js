@@ -1,10 +1,13 @@
 import { sql, init3 } from "../../lib/db";
 import { loadPool } from "../../lib/pool";
+import { maybeSync } from "../../lib/espn";
 import { ROUNDS } from "../../data/season";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export default async function Stats() {
   await init3();
+  await maybeSync();
   const { players: PLAYERS } = await loadPool();
   const pts = {}; (await sql`select tag, round, pts from player_points`).forEach(r => (pts[r.tag] ??= [0, 0, 0, 0])[r.round] = Number(r.pts));
   const rows = PLAYERS.filter(p => pts[p.tag]).map(p => ({ ...p, v: pts[p.tag], t: pts[p.tag].reduce((a, b) => a + b, 0) })).sort((a, b) => b.t - a.t);

@@ -169,3 +169,9 @@ th{color:var(--gray);font-size:13px}th:first-child,td:first-child{text-align:lef
 }
 @media(prefers-reduced-motion:reduce){.seg{animation:none!important}}
 .card button[type=button],.card .grid~button,.card>button{margin-top:18px}.card .grid+div{margin-top:4px}
+.adm-h{font:800 26px/1.1 var(--display);margin:0 0 8px}
+.adm-table{margin-top:12px}.adm-table td,.adm-table th{text-align:left;white-space:normal}
+.adm-table input[type=checkbox]{width:auto;margin-right:6px}.paid{display:inline-flex;align-items:center;margin:0;color:var(--ink);font-weight:600}
+button.ghost{background:transparent;color:var(--turf);border:1px solid var(--line);padding:6px 12px;font-size:14px}
+button.ghost:hover:not(:disabled){background:var(--chalk)}
+button.danger{background:var(--bad);padding:6px 12px;font-size:14px}.confirm{font-size:14px}

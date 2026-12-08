@@ -9,6 +9,7 @@ export async function GET(req) {
   const q = new URL(req.url).searchParams;
   const season = int(q.get("season"), 2025), type = int(q.get("type"), 3), week = int(q.get("week"), 1), team = (q.get("team") || "").toUpperCase();
   try {
+    if (q.get("what") === "standings") { const d = await getJson(`https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=${season}`); return Response.json({ conferences: (d.children ?? []).map(c => ({ name: c.name, first_entries: (c.standings?.entries ?? []).slice(0, 3).map(e => ({ team: e.team?.abbreviation, stats: (e.stats ?? []).map(x => `${x.name}=${x.value}`) })) })) }); }
     const board = await getJson(`${SITE}/scoreboard?seasontype=${type}&week=${week}&dates=${season}`);
     const events = (board.events ?? []).map(e => ({ id: e.id, name: e.shortName, state: e.status?.type?.state }));
     const ev = (board.events ?? []).find(e => (e.competitions?.[0]?.competitors ?? []).some(c => c.team?.abbreviation === team));

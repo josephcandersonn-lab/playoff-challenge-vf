@@ -175,3 +175,31 @@ th{color:var(--gray);font-size:13px}th:first-child,td:first-child{text-align:lef
 button.ghost{background:transparent;color:var(--turf);border:1px solid var(--line);padding:6px 12px;font-size:14px}
 button.ghost:hover:not(:disabled){background:var(--chalk)}
 button.danger{background:var(--bad);padding:6px 12px;font-size:14px}.confirm{font-size:14px}
+
+/* playoff picture */
+.conf{margin-bottom:28px}.conf>h2{font:800 36px/1 var(--display);margin:0 0 12px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px;align-items:start}
+.col h3{font:700 18px/1.1 var(--display);letter-spacing:.03em;margin:0 0 10px;color:var(--gray)}
+.game{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.bt{display:flex;align-items:center;gap:10px;padding:9px 12px;text-decoration:none;min-height:56px}
+.bt+.bt{border-top:1px solid var(--line)}a.bt:hover{background:#f3f7f1}
+.bseed{font:800 20px/1 var(--display);color:var(--gray);width:18px;text-align:center}
+.bname{display:flex;flex-direction:column;min-width:0}.bname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bname small{color:var(--gray);font-size:13px}
+.tbd .bname small{font-style:italic}
+.note{padding:16px;color:var(--gray);font-size:15px;border-style:dashed}
+.bye{color:var(--gray);font-size:14px;margin:4px 2px 0}
+.sb{margin-top:8px}
+.teamsel{width:auto;max-width:100%;padding:9px 10px}
+.crow{display:grid;grid-template-columns:40px minmax(0,1fr) 54px 70px 80px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);list-style:none;cursor:pointer}
+.crow.head{cursor:default}
+.cdet>summary::-webkit-details-marker{display:none}
+.cdet[open]>summary{background:#f3f7f1}.cdet summary:hover{background:#f3f7f1}
+.cdet .owner{white-space:normal}
+.glog{list-style:none;margin:0;padding:6px 16px 14px 68px;border-bottom:1px solid var(--line);background:#fafbf8}
+.glog li{display:grid;grid-template-columns:130px minmax(0,1fr) 60px;gap:12px;padding:6px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.glog li:last-child{border-bottom:0}.glog b{text-align:right;font-variant-numeric:tabular-nums}.gl-text{color:var(--gray)}
+@media(max-width:720px){
+ .cols{grid-template-columns:1fr}
+ .crow{grid-template-columns:40px minmax(0,1fr) 70px}.crow .cell{display:none}
+ .glog{padding-left:16px}.glog li{grid-template-columns:1fr 54px}.gl-text{grid-column:1/-1;order:3}
+}

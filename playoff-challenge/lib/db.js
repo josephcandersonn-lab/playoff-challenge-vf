@@ -16,3 +16,10 @@ export async function init3() {
   await sql`create table if not exists pool(tag text primary key, name text, pos text, team text)`;
   await sql`create table if not exists seeds(team text primary key, seed int)`;
 }
+export async function init4() {
+  await init2();
+  await sql`create table if not exists picture(team text primary key, tid text, name text, conf text, seed int, w int, l int, t int)`;
+  await sql`create table if not exists picture_players(tag text primary key, name text, pos text, team text)`;
+  await sql`create table if not exists season_pts(tag text, event text, week int, pts numeric, stats jsonb, primary key(tag, event))`;
+  await sql`create table if not exists season_events(event text primary key, week int)`;
+}

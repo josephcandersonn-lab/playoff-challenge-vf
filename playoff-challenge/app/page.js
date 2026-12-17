@@ -20,7 +20,7 @@ export default async function Home() {
         {lockMs && <Countdown target={lockMs} />}
         <dl className="pool-stats">
           <div><dt>Teams entered</dt><dd>{b.entries.length}</dd></div>
-          <div><dt>Estimated pot at ${BUY_IN} each</dt><dd>${(b.entries.length * BUY_IN).toLocaleString("en-US")}</dd></div>
+          <div><dt>Current pot</dt><dd>${(b.entries.length * BUY_IN).toLocaleString("en-US")}</dd></div>
         </dl>
         {lead && !lock?.open && b.anyStarted && (
           <Link href={`/entry/${lead.id}`} prefetch={false} className="bug" aria-label={`${lead.team} leads with ${num(lead.total)} points`}>

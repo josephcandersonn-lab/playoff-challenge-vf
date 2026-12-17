@@ -11,7 +11,7 @@ export default async function Players() {
   return (<>
     <section className="pagehead"><div className="wrap"><h1>Players</h1>
       <p className="lede">Everyone in the pool. Select a player to see his stat line for each round and which teams picked him.</p></div></section>
-    <div className="wrap board-wrap"><PlayerTable rows={b.playerRows} entryCount={b.entries.length} />
+    <div className="wrap board-wrap">{b.playerRows.length ? <PlayerTable rows={b.playerRows} entryCount={b.entries.length} /> : <p className="empty board">The player pool is set when the 14 playoff teams are final, at the end of the regular season. Until then, here are players on teams that would make the playoffs today.</p>}
       <SeasonPlayers picture={pic} /></div>
   </>);
 }

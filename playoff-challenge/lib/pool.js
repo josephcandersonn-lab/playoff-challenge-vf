@@ -6,7 +6,8 @@ import { makeTag } from "./rules";
 export async function loadPool() {
   await init3();
   const rows = await sql`select tag, name, pos, team from pool`;
-  if (!rows.length) return { players: PLAYERS, seeds: SEEDS, custom: false };
+  // The built-in pool is last season's field, so only use it when previewing that season.
+  if (!rows.length) return Number(process.env.SEASON_YEAR || 2025) === 2025 ? { players: PLAYERS, seeds: SEEDS, custom: false } : { players: [], seeds: {}, custom: false };
   const s = await sql`select team, seed from seeds`;
   return { players: rows, seeds: Object.fromEntries(s.map(r => [r.team, r.seed])), custom: true };
 }

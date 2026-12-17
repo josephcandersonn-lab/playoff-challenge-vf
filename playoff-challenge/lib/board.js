@@ -10,8 +10,8 @@ const r2 = x => Math.round(x * 100) / 100;
 // Everything the pages need, computed once per request.
 export async function loadBoard({ sync = true } = {}) {
   await init3();
-  if (sync) await maybeSync();
   const { players, seeds } = await loadPool();
+  if (sync && players.length) await maybeSync(); // nothing to score until the playoff field is saved
   const [entryRows, ptRows, gameRows, metaRows] = await Promise.all([
     sql`select id, owner, team, tags from entries`,
     sql`select tag, round, pts, stats from player_points`,
